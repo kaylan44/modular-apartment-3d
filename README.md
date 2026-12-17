@@ -10,10 +10,10 @@ Three.js** — no imported 3D models, no React Three Fiber.
 
 - **Kitchen layouts** — wall-mounted run, central island with bar stools, or no kitchen
 - **Bedroom** — classic double bed or a **Murphy bed** that really folds on its hinge
-- **Furniture toggles** — wardrobe, sofa, coffee table, TV cabinet
+- **Furniture toggles** — wardrobe, oak-slat partition, sofa, coffee table, TV cabinet, floor lamp
 - **Materials** — floor (light oak, dark wood, concrete) and kitchen finish (light wood, dark wood, white)
 - **View controls** — orbit / zoom / pan, animated camera reset, hide walls, day ↔ night
-- **Dollhouse view** — exterior walls between the camera and the interior lower themselves automatically
+- **Dollhouse view** — the back and bedroom walls stand, the front and TV walls are low curbs, so the interior is visible from every angle
 - **Responsive** — sidebar on desktop, collapsible bottom sheet with touch controls on mobile
 
 ## Screenshots
@@ -81,7 +81,7 @@ src/
 - **Walls with real openings** — each wall's elevation is a 2D `Shape` with holes, extruded to the wall thickness (`objects/Wall.ts`).
 - **Pivot groups** — the Murphy bed sits in a group whose origin is the hinge, so rotating the group swings the bed around it (`furniture/MurphyBed.ts`).
 - **Shared geometries and materials** — identical parts reuse one GPU buffer; changing a finish mutates one shared material instead of rebuilding meshes (`geometry.ts`, `materials/materials.ts`).
-- **On-demand rendering** — a frame is drawn only when the camera moves, an animation runs or the config changes.
+- **On-demand rendering** — a frame is drawn only when the camera moves, an animation runs or the config changes; the sun's shadow map is re-rendered only when objects move, not when the camera orbits.
 - **No shader recompiles at runtime** — night lamps are dimmed to zero, never hidden, because the light count is compiled into every shader.
 - **Clean teardown** — geometries, materials, textures, listeners and the WebGL context are released on unmount.
 
@@ -91,4 +91,4 @@ src/
 - [x] Phase 2 — Furniture
 - [x] Phase 3 — Interactions (config → scene sync, animations)
 - [x] Phase 4 — User interface
-- [ ] Phase 5 — Polish and optimization
+- [x] Phase 5 — Polish and optimization

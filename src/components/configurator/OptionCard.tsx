@@ -10,7 +10,7 @@ import type { ReactNode } from "react";
  */
 
 const focusRing =
-  "outline-none focus-visible:ring-2 focus-visible:ring-stone-800/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f7f4ef]";
+  "active:scale-[0.98] outline-none focus-visible:ring-2 focus-visible:ring-stone-800/70 focus-visible:ring-offset-2 focus-visible:ring-offset-[#f7f4ef]";
 
 interface OptionCardProps {
   label: string;

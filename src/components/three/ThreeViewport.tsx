@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useImperativeHandle, useRef, type Ref } from "react";
+import { useEffect, useImperativeHandle, useRef, useState, type Ref } from "react";
 import type { ApartmentConfig } from "@/types/apartment";
 import type { ApartmentScene } from "@/three/ApartmentScene";
 
@@ -36,6 +36,8 @@ export function ThreeViewport({ config, className, bottomInset = 0, ref }: Props
   // Latest config, readable from the async mount effect below.
   const configRef = useRef(config);
   const insetRef = useRef(bottomInset);
+  // Fade the canvas in once the first frame exists (no flash of empty canvas).
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
     configRef.current = config;
@@ -61,6 +63,7 @@ export function ThreeViewport({ config, className, bottomInset = 0, ref }: Props
       scene.setBottomInset(insetRef.current);
       sceneRef.current = scene;
       if (process.env.NODE_ENV !== "production") window.__apartmentScene = scene;
+      requestAnimationFrame(() => !cancelled && setReady(true));
     });
 
     return () => {
@@ -76,5 +79,10 @@ export function ThreeViewport({ config, className, bottomInset = 0, ref }: Props
     resetCamera: () => sceneRef.current?.resetCamera(),
   }));
 
-  return <div ref={containerRef} className={className} />;
+  return (
+    <div
+      ref={containerRef}
+      className={`${className ?? ""} transition-opacity duration-700 ease-out ${ready ? "opacity-100" : "opacity-0"}`}
+    />
+  );
 }

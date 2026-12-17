@@ -84,7 +84,7 @@ export class LightingRig {
 
     this.sun = new THREE.DirectionalLight();
     // Sun high in the front-left sky: it rakes through the bedroom window and
-    // the sliding door, and furniture shadows fall towards the back walls.
+    // the open front, and furniture shadows fall towards the back walls.
     this.sun.position.set(-3.5, 9, 5.5);
     this.sun.target.position.set(0, 0, 0);
     this.sun.castShadow = true;

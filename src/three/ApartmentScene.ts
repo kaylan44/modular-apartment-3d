@@ -35,6 +35,7 @@ export class ApartmentScene {
   private readonly sync: ConfigSync;
   private frameId = 0;
   private needsRender = true;
+  private shadowsDirty = true;
   private disposed = false;
   /** Pixels at the bottom of the canvas covered by UI (mobile bottom sheet). */
   private bottomInset = 0;
@@ -49,6 +50,11 @@ export class ApartmentScene {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
+    // The sun never moves, so its shadow map only changes when objects do.
+    // Re-rendering it every frame (a full extra scene pass) would be wasted
+    // while the user merely orbits the camera: we update it on demand.
+    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.shadowMap.needsUpdate = true;
     // Tone mapping compresses HDR lighting into displayable range. "Neutral"
     // keeps our soft palette true to its hex values (ACES shifts hues).
     this.renderer.toneMapping = THREE.NeutralToneMapping;
@@ -100,6 +106,7 @@ export class ApartmentScene {
    */
   applyConfig(next: ApartmentConfig): void {
     this.sync.apply(next);
+    this.shadowsDirty = true;
     this.invalidate();
   }
 
@@ -147,9 +154,12 @@ export class ApartmentScene {
     const animating = this.tweens.active;
     this.tweens.update(delta);
     const cameraMoved = this.cameraController.update();
-    this.apartment.room.update(this.cameraController.camera);
+    // Something in the scene moved (furniture tween, Murphy bed, walls…).
+    const sceneChanged = animating || this.tweens.active;
 
-    if (animating || cameraMoved || this.tweens.active || this.needsRender) {
+    if (sceneChanged || cameraMoved || this.needsRender) {
+      if (sceneChanged || this.shadowsDirty) this.renderer.shadowMap.needsUpdate = true;
+      this.shadowsDirty = false;
       this.needsRender = false;
       this.renderer.render(this.scene, this.cameraController.camera);
     }

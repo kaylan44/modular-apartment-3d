@@ -15,9 +15,11 @@ export interface ApartmentConfig {
   bedType: BedType;
   murphyBedOpen: boolean;
   wardrobeEnabled: boolean;
+  partitionEnabled: boolean;
   sofaEnabled: boolean;
   coffeeTableEnabled: boolean;
   tvCabinetEnabled: boolean;
+  floorLampEnabled: boolean;
   floorMaterial: FloorMaterial;
   kitchenMaterial: KitchenMaterial;
   wallsVisible: boolean;
@@ -29,9 +31,11 @@ export const DEFAULT_CONFIG: Readonly<ApartmentConfig> = Object.freeze({
   bedType: "classic",
   murphyBedOpen: true,
   wardrobeEnabled: true,
+  partitionEnabled: true,
   sofaEnabled: true,
   coffeeTableEnabled: true,
   tvCabinetEnabled: true,
+  floorLampEnabled: true,
   floorMaterial: "light-wood",
   kitchenMaterial: "white",
   wallsVisible: true,

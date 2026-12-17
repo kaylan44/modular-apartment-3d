@@ -8,19 +8,21 @@ import { Wall } from "./Wall";
 const { minX, maxX, minZ, maxZ, height, wallThickness: T } = APARTMENT;
 
 /**
- * The shell of the apartment: architectural plinth, floor and the four
- * exterior walls with their openings.
+ * The shell of the apartment: architectural plinth, floor and walls.
  *
- * Also implements the "dollhouse" cutaway: an exterior wall standing between
- * the camera and the interior is lowered automatically, so the user can
- * always look inside whatever the orbit angle.
+ * Fixed "dollhouse" setup, chosen for a stable presentation:
+ *  - back wall and bedroom (left) wall stand at full height; the global
+ *    "Hide walls" toggle lowers them;
+ *  - front wall and TV (right) wall are permanent low curbs that never rise,
+ *    so the interior stays visible from every angle without walls popping
+ *    up and down while orbiting.
  */
 export class Room {
   readonly group = new THREE.Group();
-  readonly walls: Wall[];
-  private wallsVisible = true;
-  private readonly targets = new Map<Wall, number>();
-  private readonly toCamera = new THREE.Vector3();
+  /** Walls that follow the "walls visible" option. */
+  readonly standingWalls: Wall[];
+  /** Walls that are always cut down to a curb. */
+  readonly curbWalls: Wall[];
 
   constructor(
     geo: GeometryFactory,
@@ -38,55 +40,33 @@ export class Room {
     const right = maxX + T / 2;
     const common = { height, thickness: T };
 
-    this.walls = [
+    this.standingWalls = [
       new Wall({ name: "BackWall", from: V(minX - T, back), to: V(maxX + T, back), ...common }, geo, mats),
-      new Wall(
-        { name: "RightWall", from: V(right, minZ), to: V(right, maxZ), openings: [OPENINGS.livingWindow], ...common },
-        geo,
-        mats,
-      ),
-      new Wall(
-        { name: "FrontWall", from: V(maxX + T, front), to: V(minX - T, front), openings: [OPENINGS.slidingDoor], ...common },
-        geo,
-        mats,
-      ),
       new Wall(
         { name: "LeftWall", from: V(left, maxZ), to: V(left, minZ), openings: [OPENINGS.bedroomWindow], ...common },
         geo,
         mats,
       ),
     ];
+    this.curbWalls = [
+      new Wall({ name: "RightWall", from: V(right, minZ), to: V(right, maxZ), ...common }, geo, mats),
+      new Wall({ name: "FrontWall", from: V(maxX + T, front), to: V(minX - T, front), ...common }, geo, mats),
+    ];
+    for (const wall of this.curbWalls) wall.setHeight(0);
 
     const wallsGroup = new THREE.Group();
     wallsGroup.name = "Walls";
-    for (const wall of this.walls) {
-      wallsGroup.add(wall.group);
-      this.targets.set(wall, 1);
-    }
+    for (const wall of [...this.standingWalls, ...this.curbWalls]) wallsGroup.add(wall.group);
     this.group.add(wallsGroup);
   }
 
-  setWallsVisible(visible: boolean): void {
-    this.wallsVisible = visible;
-  }
-
-  /**
-   * Called every frame. Decides, per wall, whether it should be standing,
-   * and starts a short tween when that decision changes.
-   */
-  update(camera: THREE.Camera): void {
-    for (const wall of this.walls) {
-      // Camera on the outer side of the wall ⇔ the wall blocks the view.
-      this.toCamera.subVectors(camera.position, wall.center);
-      const blocksView = this.toCamera.dot(wall.inward) < -0.5;
-      const target = this.wallsVisible && !blocksView ? 1 : 0;
-
-      if (this.targets.get(wall) === target) continue;
-      this.targets.set(wall, target);
+  /** Raise (true) or lower (false) the back and bedroom walls. */
+  setWallsVisible(visible: boolean, animate: boolean): void {
+    for (const wall of this.standingWalls) {
       this.tweens.start(`wall:${wall.group.name}`, {
         from: wall.height,
-        to: target,
-        duration: 0.45,
+        to: visible ? 1 : 0,
+        duration: animate ? 0.45 : 0,
         onUpdate: (v) => wall.setHeight(v),
       });
     }

@@ -55,16 +55,13 @@ export const LIVING = {
 } as const;
 
 /**
- * Openings in the exterior walls, expressed in world coordinates along the
+ * Openings in the standing walls (the front and TV walls are low curbs and
+ * have none), expressed in world coordinates along the
  * wall's axis. `bottom`/`top` are heights from the floor.
  */
 export const OPENINGS = {
   /** Bedroom window, left wall (x = -4), beside the bed. */
   bedroomWindow: { center: -1.35, width: 1.2, bottom: 0.85, top: 2.2 },
-  /** Kitchen / living window, right wall (x = +4). */
-  livingWindow: { center: -0.55, width: 1.3, bottom: 1.0, top: 2.2 },
-  /** Large sliding glass door, front wall (z = +2.5). */
-  slidingDoor: { center: 2.0, width: 2.6, bottom: 0, top: 2.25 },
 } as const;
 
 /* -------------------------------------------------------------------------- */

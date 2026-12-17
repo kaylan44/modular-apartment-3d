@@ -6,6 +6,8 @@ import {
   BedDouble,
   ChefHat,
   Coffee,
+  Columns3,
+  LampFloor,
   Palette,
   Shirt,
   Sofa,
@@ -82,12 +84,20 @@ export function ConfigurationPanel({ config, update }: Props) {
             />
           </div>
         </div>
-        <ToggleRow
-          label="Wardrobe"
-          icon={Shirt}
-          checked={config.wardrobeEnabled}
-          onChange={(v) => update("wardrobeEnabled", v)}
-        />
+        <div className="space-y-2">
+          <ToggleRow
+            label="Wardrobe"
+            icon={Shirt}
+            checked={config.wardrobeEnabled}
+            onChange={(v) => update("wardrobeEnabled", v)}
+          />
+          <ToggleRow
+            label="Partition"
+            icon={Columns3}
+            checked={config.partitionEnabled}
+            onChange={(v) => update("partitionEnabled", v)}
+          />
+        </div>
       </Section>
 
       <Section title="Living room" icon={Sofa}>
@@ -104,6 +114,12 @@ export function ConfigurationPanel({ config, update }: Props) {
             icon={Tv}
             checked={config.tvCabinetEnabled}
             onChange={(v) => update("tvCabinetEnabled", v)}
+          />
+          <ToggleRow
+            label="Floor lamp"
+            icon={LampFloor}
+            checked={config.floorLampEnabled}
+            onChange={(v) => update("floorLampEnabled", v)}
           />
         </div>
       </Section>

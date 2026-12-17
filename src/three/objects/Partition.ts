@@ -2,7 +2,6 @@ import * as THREE from "three";
 import { addMesh, type GeometryFactory } from "../geometry";
 import { APARTMENT, PARTITION } from "../layout";
 import type { MaterialLibrary } from "../materials/materials";
-import { CUTAWAY_HEIGHT } from "./Wall";
 
 /**
  * Partial partition between bedroom and living room:
@@ -12,11 +11,11 @@ import { CUTAWAY_HEIGHT } from "./Wall";
  *
  * Slats are separate thin boxes sharing ONE geometry and ONE material — the
  * GPU uploads the vertex data once, however many slats there are.
+ *
+ * The whole partition is optional (config.partitionEnabled).
  */
 export class Partition {
   readonly group = new THREE.Group();
-  private readonly stubScale = CUTAWAY_HEIGHT / APARTMENT.height;
-  private factor = 1;
 
   constructor(geo: GeometryFactory, mats: MaterialLibrary) {
     this.group.name = "Partition";
@@ -51,15 +50,5 @@ export class Partition {
     for (let i = 0; i < count; i++) {
       addMesh(this.group, slatGeo, oak, x, H / 2, screenFrom + offset + i * pitch);
     }
-  }
-
-  get height(): number {
-    return this.factor;
-  }
-
-  /** Same cutaway behavior as exterior walls (1 = standing, 0 = cut). */
-  setHeight(factor: number): void {
-    this.factor = factor;
-    this.group.scale.y = THREE.MathUtils.lerp(this.stubScale, 1, factor);
   }
 }

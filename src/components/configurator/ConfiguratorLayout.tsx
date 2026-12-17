@@ -85,14 +85,13 @@ export function ConfiguratorLayout() {
         </header>
 
         <ViewportToolbar
-          className="absolute left-1/2 -translate-x-1/2 transition-[bottom] duration-300"
+          // Mobile: top-right column, clear of the sheet. Desktop: bottom center.
+          className="absolute right-4 top-4 sm:right-6 sm:top-6 lg:bottom-6 lg:left-1/2 lg:right-auto lg:top-auto lg:-translate-x-1/2"
           wallsVisible={config.wallsVisible}
           lightingMode={config.lightingMode}
           onResetCamera={() => viewportRef.current?.resetCamera()}
           onToggleWalls={() => update("wallsVisible", !config.wallsVisible)}
           onToggleLighting={() => update("lightingMode", night ? "day" : "night")}
-          // Sits above the bottom sheet on mobile, near the bottom on desktop.
-          style={{ bottom: bottomInset + 20 }}
         />
       </div>
 

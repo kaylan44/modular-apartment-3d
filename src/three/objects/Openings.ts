@@ -59,51 +59,7 @@ export function createWindow(
   return group;
 }
 
-/**
- * Sliding glass door: fixed outer frame, two framed glass panels on offset
- * tracks (one in front of the other, overlapping in the middle) and a slim
- * vertical handle.
- */
-export function createSlidingDoor(
-  geo: GeometryFactory,
-  mats: MaterialLibrary,
-  o: WallOpening,
-): THREE.Group {
-  const group = new THREE.Group();
-  group.name = "SlidingDoor";
-  const frame = mats.get("frame");
-  const h = o.top - o.bottom;
-  const cy = o.bottom + h / 2;
-
-  addFrame(group, geo, frame, o.x, cy, o.width, h, 0, true);
-
-  const overlap = 0.06;
-  const panelW = (o.width - FRAME * 2 + overlap) / 2;
-  const panelH = h - FRAME * 2;
-  const offsets = [-1, 1] as const;
-  for (const side of offsets) {
-    const px = o.x + side * (panelW / 2 - overlap / 2);
-    const pz = side * 0.025; // two separate tracks
-    const panel = new THREE.Group();
-    panel.position.set(px, cy, pz);
-    addFrame(panel, geo, frame, 0, 0, panelW, panelH, 0, false, 0.04, 0.035);
-    addMesh(panel, geo.box(panelW - 0.08, panelH - 0.08, 0.008), mats.get("glass"), 0, 0, 0, {
-      castShadow: false,
-      receiveShadow: false,
-    });
-    // Handle on the inner stile.
-    addMesh(panel, geo.box(0.02, 0.35, 0.03), mats.get("metal"), -side * (panelW / 2 - 0.06), 0, 0.035, {
-      castShadow: false,
-    });
-    group.add(panel);
-  }
-
-  // Threshold.
-  addMesh(group, geo.box(o.width, 0.012, 0.2), mats.get("frame"), o.x, 0.006, 0, { castShadow: false });
-  return group;
-}
-
-/** Four bars around a rectangle (optionally without the bottom bar). */
+/** Four bars around a rectangle. */
 function addFrame(
   parent: THREE.Object3D,
   geo: GeometryFactory,
@@ -113,16 +69,10 @@ function addFrame(
   w: number,
   h: number,
   z: number,
-  noBottom = false,
-  profile = FRAME,
-  depth = FRAME_DEPTH,
 ) {
-  addMesh(parent, geo.box(w, profile, depth), material, cx, cy + h / 2 - profile / 2, z);
-  if (!noBottom) {
-    addMesh(parent, geo.box(w, profile, depth), material, cx, cy - h / 2 + profile / 2, z);
-  }
-  const sideH = noBottom ? h - profile : h - profile * 2;
-  const sideY = noBottom ? cy - profile / 2 : cy;
-  addMesh(parent, geo.box(profile, sideH, depth), material, cx - w / 2 + profile / 2, sideY, z);
-  addMesh(parent, geo.box(profile, sideH, depth), material, cx + w / 2 - profile / 2, sideY, z);
+  addMesh(parent, geo.box(w, FRAME, FRAME_DEPTH), material, cx, cy + h / 2 - FRAME / 2, z);
+  addMesh(parent, geo.box(w, FRAME, FRAME_DEPTH), material, cx, cy - h / 2 + FRAME / 2, z);
+  const sideH = h - FRAME * 2;
+  addMesh(parent, geo.box(FRAME, sideH, FRAME_DEPTH), material, cx - w / 2 + FRAME / 2, cy, z);
+  addMesh(parent, geo.box(FRAME, sideH, FRAME_DEPTH), material, cx + w / 2 - FRAME / 2, cy, z);
 }

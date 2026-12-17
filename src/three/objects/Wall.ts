@@ -1,7 +1,7 @@
 import * as THREE from "three";
 import type { GeometryFactory } from "../geometry";
 import type { MaterialLibrary } from "../materials/materials";
-import { createSlidingDoor, createWindow, type WallOpening } from "./Openings";
+import { createWindow, type WallOpening } from "./Openings";
 
 /** Height of a wall in "cutaway" mode (dollhouse view), in meters. */
 export const CUTAWAY_HEIGHT = 0.22;
@@ -13,7 +13,7 @@ export interface WallSpec {
   to: THREE.Vector2;
   height: number;
   thickness: number;
-  /** Openings, positioned in world coordinates along the wall axis. */
+  /** Window openings (bottom > 0), in world coordinates along the wall axis. */
   openings?: { center: number; width: number; bottom: number; top: number }[];
 }
 
@@ -68,13 +68,7 @@ export class Wall {
     this.body.receiveShadow = true;
     this.group.add(this.body);
 
-    for (const o of openings) {
-      this.fixtures.add(
-        o.bottom <= 0
-          ? createSlidingDoor(geo, mats, o)
-          : createWindow(geo, mats, o, spec.thickness),
-      );
-    }
+    for (const o of openings) this.fixtures.add(createWindow(geo, mats, o, spec.thickness));
     this.group.add(this.fixtures);
     this.stubScale = CUTAWAY_HEIGHT / spec.height;
   }
@@ -106,24 +100,15 @@ function buildWallGeometry(
   const half = length / 2;
   const shape = new THREE.Shape();
 
-  // Openings that touch the floor (doors) can't be holes — a hole touching
-  // the outline breaks triangulation — so they become notches in the outline.
-  const doors = openings.filter((o) => o.bottom <= 0).sort((a, b) => a.x - b.x);
-  const windows = openings.filter((o) => o.bottom > 0);
-
+  // Window openings are holes, so they must not touch the outline (that
+  // breaks triangulation): every opening starts above the floor.
   shape.moveTo(-half, 0);
-  for (const d of doors) {
-    shape.lineTo(d.x - d.width / 2, 0);
-    shape.lineTo(d.x - d.width / 2, d.top);
-    shape.lineTo(d.x + d.width / 2, d.top);
-    shape.lineTo(d.x + d.width / 2, 0);
-  }
   shape.lineTo(half, 0);
   shape.lineTo(half, height);
   shape.lineTo(-half, height);
   shape.closePath();
 
-  for (const w of windows) {
+  for (const w of openings) {
     const hole = new THREE.Path();
     hole.moveTo(w.x - w.width / 2, w.bottom);
     hole.lineTo(w.x + w.width / 2, w.bottom);

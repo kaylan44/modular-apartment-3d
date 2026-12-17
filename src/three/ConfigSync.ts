@@ -68,11 +68,16 @@ export class ConfigSync {
       bedroom.murphyAnimation.setOpen(next.murphyBedOpen, animateBed);
     }
     if (changed("wardrobeEnabled")) show(bedroom.wardrobe, next.wardrobeEnabled);
+    if (changed("partitionEnabled")) show(this.apartment.partition.group, next.partitionEnabled);
 
     /* Living room ------------------------------------------------------ */
     if (changed("sofaEnabled")) show(livingRoom.sofa, next.sofaEnabled);
     if (changed("coffeeTableEnabled")) show(livingRoom.coffeeTable, next.coffeeTableEnabled);
     if (changed("tvCabinetEnabled")) show(livingRoom.tvCabinet, next.tvCabinetEnabled);
+    if (changed("floorLampEnabled")) {
+      show(this.apartment.decorations.floorLamp.group, next.floorLampEnabled);
+      this.lighting.setInteriorLightEnabled(lights.floorLamp, next.floorLampEnabled);
+    }
 
     /* Materials -------------------------------------------------------- */
     if (changed("floorMaterial")) this.materials.setFloor(next.floorMaterial);
@@ -80,16 +85,7 @@ export class ConfigSync {
 
     /* View ------------------------------------------------------------- */
     if (changed("lightingMode")) this.lighting.setMode(next.lightingMode, animate ? 0.9 : 0);
-    if (changed("wallsVisible")) {
-      this.apartment.room.setWallsVisible(next.wallsVisible);
-      const partition = this.apartment.partition;
-      this.tweens.start("partition", {
-        from: partition.height,
-        to: next.wallsVisible ? 1 : 0,
-        duration: animate ? 0.45 : 0,
-        onUpdate: (v) => partition.setHeight(v),
-      });
-    }
+    if (changed("wallsVisible")) this.apartment.room.setWallsVisible(next.wallsVisible, animate);
 
     this.prev = { ...next };
   }
