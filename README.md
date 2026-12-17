@@ -1,36 +1,94 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Modular Apartment — Interactive 3D Configurator
 
-## Getting Started
+Customize a 40 m² Scandinavian apartment in real time, right in the browser.
+Every wall, cabinet and cushion is built **programmatically with native
+Three.js** — no imported 3D models, no React Three Fiber.
 
-First, run the development server:
+![Modular Apartment — default view](docs/screenshots/hero.png)
+
+## Features
+
+- **Kitchen layouts** — wall-mounted run, central island with bar stools, or no kitchen
+- **Bedroom** — classic double bed or a **Murphy bed** that really folds on its hinge
+- **Furniture toggles** — wardrobe, sofa, coffee table, TV cabinet
+- **Materials** — floor (light oak, dark wood, concrete) and kitchen finish (light wood, dark wood, white)
+- **View controls** — orbit / zoom / pan, animated camera reset, hide walls, day ↔ night
+- **Dollhouse view** — exterior walls between the camera and the interior lower themselves automatically
+- **Responsive** — sidebar on desktop, collapsible bottom sheet with touch controls on mobile
+
+## Screenshots
+
+| Night mode, island kitchen, Murphy bed | Walls hidden, concrete floor, dark wood kitchen |
+| :---: | :---: |
+| ![Night mode with island kitchen](docs/screenshots/night-island.png) | ![Walls hidden](docs/screenshots/walls-hidden.png) |
+
+### The Murphy bed mechanism
+
+The bed swings around a real pivot, and its foot board unfolds at the end of the motion.
+
+| Open | Moving | Folded |
+| :---: | :---: | :---: |
+| ![Murphy bed open](docs/screenshots/murphy-open.png) | ![Murphy bed moving](docs/screenshots/murphy-moving.png) | ![Murphy bed folded](docs/screenshots/murphy-folded.png) |
+
+### Mobile
+
+| Viewport | Configuration sheet |
+| :---: | :---: |
+| <img src="docs/screenshots/mobile.png" width="280" alt="Mobile viewport"> | <img src="docs/screenshots/mobile-panel.png" width="280" alt="Mobile configuration sheet"> |
+
+## Tech stack
+
+Next.js (App Router) · React · TypeScript · Three.js (native) · Tailwind CSS · Lucide icons
+
+## Getting started
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open <http://localhost:3000>.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Architecture
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+React owns the configuration state; the Three.js world is a plain TypeScript
+class that knows nothing about React. The only bridge is
+`ApartmentScene.applyConfig(config)`.
 
-## Learn More
+```text
+src/
+  app/                      Next.js entry (page, layout)
+  components/
+    configurator/           Sidebar, option cards, viewport toolbar, layout
+    three/ThreeViewport.tsx Mounts / disposes the scene, pushes config changes
+  hooks/useApartmentConfig  Centralized config state
+  types/apartment.ts        ApartmentConfig + defaults
+  three/
+    ApartmentScene.ts       Renderer, render loop, resize, disposal
+    ConfigSync.ts           Diffs configs → updates only what changed
+    ApartmentBuilder.ts     Assembles the scene graph
+    CameraController.ts     OrbitControls, limits, animated reset
+    LightingRig.ts          Hemisphere + sun + night lamps, day/night blend
+    layout.ts               Every dimension of the apartment, in meters
+    objects/                Room, walls, openings, partition, kitchen, rooms
+    furniture/              Beds, wardrobe, sofa, tables, lamps
+    materials/              Shared material library + procedural textures
+    animations/             Tween engine, Murphy bed, visibility transitions
+```
 
-To learn more about Next.js, take a look at the following resources:
+### Three.js techniques worth a look
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- **Walls with real openings** — each wall's elevation is a 2D `Shape` with holes, extruded to the wall thickness (`objects/Wall.ts`).
+- **Pivot groups** — the Murphy bed sits in a group whose origin is the hinge, so rotating the group swings the bed around it (`furniture/MurphyBed.ts`).
+- **Shared geometries and materials** — identical parts reuse one GPU buffer; changing a finish mutates one shared material instead of rebuilding meshes (`geometry.ts`, `materials/materials.ts`).
+- **On-demand rendering** — a frame is drawn only when the camera moves, an animation runs or the config changes.
+- **No shader recompiles at runtime** — night lamps are dimmed to zero, never hidden, because the light count is compiled into every shader.
+- **Clean teardown** — geometries, materials, textures, listeners and the WebGL context are released on unmount.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Project status
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- [x] Phase 1 — 3D foundation (scene, camera, lighting, shell)
+- [x] Phase 2 — Furniture
+- [x] Phase 3 — Interactions (config → scene sync, animations)
+- [x] Phase 4 — User interface
+- [ ] Phase 5 — Polish and optimization

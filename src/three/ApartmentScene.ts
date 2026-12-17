@@ -36,6 +36,8 @@ export class ApartmentScene {
   private frameId = 0;
   private needsRender = true;
   private disposed = false;
+  /** Pixels at the bottom of the canvas covered by UI (mobile bottom sheet). */
+  private bottomInset = 0;
 
   constructor(private readonly container: HTMLElement) {
     this.renderer = new THREE.WebGLRenderer({
@@ -106,6 +108,19 @@ export class ApartmentScene {
     return this.sync.current;
   }
 
+  /**
+   * Keep the apartment centered in the part of the canvas that is not
+   * covered by UI. Three.js concept — `setViewOffset` renders a shifted
+   * window of a larger virtual frame: here we slide the frame by half the
+   * inset, which moves the image up, and lower `camera.zoom` so the
+   * apartment fits the smaller visible area.
+   */
+  setBottomInset(px: number): void {
+    if (Math.abs(px - this.bottomInset) < 0.5) return;
+    this.bottomInset = px;
+    this.handleResize();
+  }
+
   resetCamera(): void {
     this.cameraController.reset();
     this.invalidate();
@@ -147,6 +162,18 @@ export class ApartmentScene {
     // we only resize the drawing buffer to match.
     this.renderer.setSize(w, h, false);
     this.cameraController.setAspect(w / h);
+    const camera = this.cameraController.camera;
+    if (this.bottomInset > 0) {
+      // Slide the image up so it is centered in the uncovered area, and
+      // shrink it only if the apartment (≈ 0.6 × canvas width tall in the
+      // default view) no longer fits that area's height.
+      const inset = Math.min(this.bottomInset, h * 0.8);
+      camera.zoom = Math.min(1, (h - inset) / (0.6 * w));
+      camera.setViewOffset(w, h, 0, inset / 2, w, h);
+    } else {
+      camera.zoom = 1;
+      camera.clearViewOffset();
+    }
     // Render synchronously: otherwise the stretched old frame flashes.
     this.renderer.render(this.scene, this.cameraController.camera);
   };

@@ -8,7 +8,7 @@ import { APARTMENT } from "./layout";
 const HOME_POSITION = new THREE.Vector3(5.2, 8.6, 10.4);
 const HOME_TARGET = new THREE.Vector3(0, 0.4, -0.3);
 /** Radius (m) of the part of the apartment that must stay in frame. */
-const FIT_RADIUS = 5.8;
+const FIT_RADIUS = 6.2;
 
 /**
  * Perspective camera + OrbitControls, with limits that keep the camera in
