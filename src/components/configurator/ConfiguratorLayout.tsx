@@ -52,7 +52,7 @@ export function ConfiguratorLayout() {
   return (
     <main className="relative flex h-dvh w-full overflow-hidden bg-[#f7f4ef] text-stone-800">
       {/* ---------------- Viewport ---------------- */}
-      <div className="relative h-full min-w-0 flex-1">
+      <div className="relative h-full min-w-0 flex-1 bg-[#d8d3ca]">
         <ThreeViewport
           ref={viewportRef}
           config={config}
@@ -70,12 +70,12 @@ export function ConfiguratorLayout() {
           </h1>
           <p
             className={`mt-2 inline-flex items-center gap-2 text-[11px] tracking-[0.16em] transition-colors duration-700 ${
-              night ? "text-stone-400" : "text-stone-500"
+              night ? "text-stone-400" : "text-stone-600"
             }`}
           >
             <span
               className={`rounded-full border px-2 py-0.5 font-semibold tracking-normal transition-colors duration-700 ${
-                night ? "border-white/20 text-stone-100" : "border-stone-300 text-stone-700"
+                night ? "border-white/20 text-stone-100" : "border-stone-400/70 text-stone-700"
               }`}
             >
               40 m²

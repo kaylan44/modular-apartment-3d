@@ -19,7 +19,7 @@ const C = (hex: string) => new THREE.Color(hex);
 
 const PRESETS: Record<LightingMode, LightingPreset> = {
   day: {
-    background: C("#ebe7e0"),
+    background: C("#d8d3ca"),
     skyColor: C("#fbf8f3"),
     groundColor: C("#ddd6cb"),
     hemiIntensity: 1.0,

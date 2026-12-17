@@ -19,7 +19,7 @@ export const PALETTE = {
   walnut: "#6a4a34",
   charcoal: "#3a3c3e",
   steel: "#a9adb0",
-  plinth: "#dcd8d1",
+  plinth: "#e7e3dc",
 } as const;
 
 /** Named, shared materials. One instance each, reused by every mesh. */
