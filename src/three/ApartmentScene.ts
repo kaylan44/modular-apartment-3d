@@ -3,6 +3,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import type { ApartmentConfig } from "@/types/apartment";
 import { buildApartment, type Apartment } from "./ApartmentBuilder";
 import { CameraController } from "./CameraController";
+import { ConfigSync } from "./ConfigSync";
 import { LightingRig } from "./LightingRig";
 import { TweenManager } from "./animations/Tween";
 import { GeometryFactory } from "./geometry";
@@ -31,7 +32,7 @@ export class ApartmentScene {
   private readonly resizeObserver: ResizeObserver;
   private readonly shadowCatcher: THREE.Mesh<THREE.PlaneGeometry, THREE.ShadowMaterial>;
 
-  private config: ApartmentConfig | null = null;
+  private readonly sync: ConfigSync;
   private frameId = 0;
   private needsRender = true;
   private disposed = false;
@@ -78,9 +79,7 @@ export class ApartmentScene {
     for (const light of Object.values(this.apartment.lights)) {
       this.lighting.addInteriorLight(light, this.materials.get<THREE.MeshStandardMaterial>("lampGlow"));
     }
-    // Phase 2: default furniture state. Phase 3 drives these from the config.
-    this.apartment.kitchen.setLayout("wall");
-    this.lighting.setInteriorLightEnabled(this.apartment.lights.kitchenIsland, false);
+    this.sync = new ConfigSync(this.apartment, this.materials, this.lighting, this.tweens);
     this.shadowCatcher = createShadowCatcher(this.geometries);
     this.scene.add(this.shadowCatcher);
 
@@ -94,31 +93,17 @@ export class ApartmentScene {
   }
 
   /**
-   * Diff the incoming config against the previous one and touch only what
-   * changed. Called by React whenever the configuration state changes.
+   * Push the React configuration into the scene. ConfigSync diffs it against
+   * the previous one and touches only what changed.
    */
   applyConfig(next: ApartmentConfig): void {
-    const prev = this.config;
-    const first = prev === null;
-    const changed = <K extends keyof ApartmentConfig>(key: K) =>
-      first || prev[key] !== next[key];
-
-    if (changed("floorMaterial")) this.materials.setFloor(next.floorMaterial);
-    if (changed("kitchenMaterial")) this.materials.setKitchenFinish(next.kitchenMaterial);
-    if (changed("lightingMode")) this.lighting.setMode(next.lightingMode, first ? 0 : 0.9);
-    if (changed("wallsVisible")) {
-      this.apartment.room.setWallsVisible(next.wallsVisible);
-      const partition = this.apartment.partition;
-      this.tweens.start("partition", {
-        from: partition.height,
-        to: next.wallsVisible ? 1 : 0,
-        duration: first ? 0 : 0.45,
-        onUpdate: (v) => partition.setHeight(v),
-      });
-    }
-
-    this.config = { ...next };
+    this.sync.apply(next);
     this.invalidate();
+  }
+
+  /** Last applied configuration (dev tooling / tests). */
+  get config(): ApartmentConfig | null {
+    return this.sync.current;
   }
 
   resetCamera(): void {

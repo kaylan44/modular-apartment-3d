@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import type { BedType } from "@/types/apartment";
 import { MurphyBedAnimation } from "../animations/MurphyBedAnimation";
 import type { TweenManager } from "../animations/Tween";
 import { createClassicBed } from "../furniture/ClassicBed";
@@ -16,6 +15,8 @@ import type { MaterialLibrary } from "../materials/materials";
  *   ├── MurphyBed    ┘
  *   ├── Wardrobe
  *   └── BedsideTable (+ lamp)
+ *
+ * Visibility of each piece is driven by ConfigSync.
  */
 export class Bedroom {
   readonly group = new THREE.Group();
@@ -36,16 +37,6 @@ export class Bedroom {
     this.lamp = createTableLamp(geo, mats, BEDSIDE.x + 0.05, BEDSIDE.height, BEDSIDE.z);
 
     this.group.add(this.classicBed, this.murphyBed.group, this.wardrobe, bedside, this.lamp.group);
-    this.setBedType("classic");
-  }
-
-  setBedType(type: BedType): void {
-    this.classicBed.visible = type === "classic";
-    this.murphyBed.group.visible = type === "murphy";
-  }
-
-  setWardrobeEnabled(enabled: boolean): void {
-    this.wardrobe.visible = enabled;
   }
 }
 

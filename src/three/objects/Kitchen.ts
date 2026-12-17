@@ -1,5 +1,4 @@
 import * as THREE from "three";
-import type { KitchenLayout } from "@/types/apartment";
 import { addMesh, type GeometryFactory } from "../geometry";
 import { APARTMENT, KITCHEN } from "../layout";
 import type { MaterialLibrary } from "../materials/materials";
@@ -20,8 +19,9 @@ const GAP = 0.004; // shadow line between fronts
  *   │               cabinets, hood
  *   └── IslandLayout shorter back run (cooktop) + island (sink) + stools
  *
- * Switching layout only flips `visible` flags: hidden objects are skipped by
- * the renderer (no draw call, no shadow), and nothing is rebuilt.
+ * The three sub-groups are public: ConfigSync shows / hides them. Hidden
+ * objects are skipped by the renderer (no draw call, no shadow), and nothing
+ * is ever rebuilt.
  *
  * Every door / panel uses `mats.kitchenFinish`; the carcasses behind the doors
  * use a dark material so the 4 mm gaps between fronts read as crisp shadow
@@ -29,8 +29,9 @@ const GAP = 0.004; // shadow line between fronts
  */
 export class Kitchen {
   readonly group = new THREE.Group();
-  private readonly wallLayout = new THREE.Group();
-  private readonly islandLayout = new THREE.Group();
+  readonly common = new THREE.Group();
+  readonly wallLayout = new THREE.Group();
+  readonly islandLayout = new THREE.Group();
 
   constructor(
     private readonly geo: GeometryFactory,
@@ -40,9 +41,8 @@ export class Kitchen {
     this.wallLayout.name = "WallLayout";
     this.islandLayout.name = "IslandLayout";
 
-    const common = new THREE.Group();
-    common.name = "Common";
-    this.buildFridge(common);
+    this.common.name = "Common";
+    this.buildFridge(this.common);
 
     // Wall-mounted: everything along the back wall.
     this.buildBaseRun(this.wallLayout, K.wallRun.fromX, K.wallRun.toX, K.sinkX, K.cooktopX);
@@ -53,13 +53,7 @@ export class Kitchen {
     this.buildWallCabinets(this.islandLayout, K.islandRun.fromX, K.islandRun.toX, K.cooktopX);
     this.islandLayout.add(this.buildIsland());
 
-    this.group.add(common, this.wallLayout, this.islandLayout);
-  }
-
-  setLayout(layout: KitchenLayout): void {
-    this.group.visible = layout !== "none";
-    this.wallLayout.visible = layout === "wall";
-    this.islandLayout.visible = layout === "island";
+    this.group.add(this.common, this.wallLayout, this.islandLayout);
   }
 
   /* ------------------------------------------------------------------------ */
